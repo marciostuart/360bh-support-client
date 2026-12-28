@@ -1424,6 +1424,9 @@ pub fn main_http_request(url: String, method: String, body: Option<String>, head
 }
 
 pub fn main_get_local_option(key: String) -> SyncReturn<String> {
+    if key == "360bh-agent-credential" {
+        return SyncReturn(if crate::support_auth::has_token() { "Y" } else { "" }.to_owned());
+    }
     SyncReturn(get_local_option(key))
 }
 
@@ -1493,6 +1496,10 @@ pub fn main_set_env(key: String, value: Option<String>) -> SyncReturn<()> {
 }
 
 pub fn main_set_local_option(key: String, value: String) {
+    if key == "360bh-agent-credential" {
+        crate::support_auth::set_token(&value);
+        return;
+    }
     let is_texture_render_key = key.eq(keys::OPTION_TEXTURE_RENDER);
     let is_d3d_render_key = key.eq(keys::OPTION_ALLOW_D3D_RENDER);
     set_local_option(key, value.clone());

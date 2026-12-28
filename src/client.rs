@@ -4923,10 +4923,16 @@ async fn send_login(
     trust: &mut crate::trusted_devices::client::Session,
     peer: &mut Stream,
 ) -> ResultType<()> {
-    let msg_out = lc
+    let mut msg_out = lc
         .read()
         .unwrap()
         .create_login_msg(os_username, os_password, password);
+    let challenge = lc.read().unwrap().hash.support_challenge.to_vec();
+    if !challenge.is_empty() {
+        let target = msg_out.login_request().username.clone();
+        let ticket = crate::support_auth::acquire(&target, &challenge).await?;
+        msg_out.mut_login_request().support_ticket = ticket.into();
+    }
     let msg_out = trust.login(msg_out).await?;
     peer.send(&msg_out).await
 }

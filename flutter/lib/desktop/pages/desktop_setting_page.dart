@@ -423,6 +423,7 @@ class _GeneralState extends State<_General> {
               ? double.infinity
               : null,
       children: [
+        if (!isWeb && !bind.isIncomingOnly()) _agentCard(),
         if (!isWeb) service(),
         theme(),
         _Card(title: 'Language', children: [language()]),
@@ -435,6 +436,61 @@ class _GeneralState extends State<_General> {
         if (!bind.isIncomingOnly()) keyboardShortcuts(),
       ],
     ).marginOnly(bottom: _kListViewBottomMargin);
+  }
+
+  Widget _agentCard() {
+    final active = bind.mainGetLocalOption(key: '360bh-agent-credential').isNotEmpty;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Text('Agente de suporte 360BH',
+              style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold)),
+          Text(active ? 'Credencial cadastrada' : 'Entre para iniciar atendimentos protegidos.'),
+          Wrap(spacing: 8, children: [
+            TextButton(
+              onPressed: () => launchUrlString('https://suporte.360bh.cloud/agentes/'),
+              child: const Text('Abrir portal de agentes'),
+            ),
+            ElevatedButton(
+              onPressed: () async {
+                final controller = TextEditingController();
+                final value = await showDialog<String>(
+                  context: context,
+                  builder: (dialogContext) => AlertDialog(
+                    title: const Text('Credencial do agente'),
+                    content: TextField(
+                      controller: controller,
+                      obscureText: true,
+                      decoration: const InputDecoration(
+                        labelText: 'Cole a credencial gerada no portal',
+                      ),
+                    ),
+                    actions: [
+                      TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancelar')),
+                      TextButton(onPressed: () => Navigator.pop(dialogContext, controller.text.trim()), child: const Text('Salvar')),
+                    ],
+                  ),
+                );
+                controller.dispose();
+                if (value != null && RegExp(r'^[A-Za-z0-9_-]{43}$').hasMatch(value)) {
+                  await bind.mainSetLocalOption(key: '360bh-agent-credential', value: value);
+                  if (mounted) setState(() {});
+                }
+              },
+              child: const Text('Cadastrar credencial'),
+            ),
+            if (active) TextButton(
+              onPressed: () async {
+                await bind.mainSetLocalOption(key: '360bh-agent-credential', value: '');
+                if (mounted) setState(() {});
+              },
+              child: const Text('Remover deste computador'),
+            ),
+          ]),
+        ]),
+      ),
+    );
   }
 
   Widget keyboardShortcuts() {
