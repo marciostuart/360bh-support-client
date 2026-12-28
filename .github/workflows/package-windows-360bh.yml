@@ -1,0 +1,44 @@
+name: Package 360BH Windows
+on:
+  workflow_dispatch:
+    inputs:
+      build-run:
+        description: Run ID containing suporte 360BH Windows build
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  package:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: rustdesk-unsigned-windows-x86_64
+          path: payload
+          run-id: ${{ inputs.build-run }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Create branded portable executable
+        shell: pwsh
+        run: |
+          if (!(Test-Path payload/rustdesk.exe)) { throw 'Missing application executable' }
+          Move-Item payload/rustdesk.exe payload/Suporte360BH.exe
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/portable-pack.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Push-Location libs/portable
+          python generate.py -f ../../payload -o . -e Suporte360BH.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Pop-Location
+          Copy-Item target/release/rustdesk-portable-packer.exe Suporte-360BH-Windows.exe
+          Get-FileHash Suporte-360BH-Windows.exe -Algorithm SHA256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Suporte-360BH-Windows
+          path: Suporte-360BH-Windows.exe
+          if-no-files-found: error

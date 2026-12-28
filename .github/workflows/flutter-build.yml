@@ -540,7 +540,9 @@ jobs:
           sed -i '/dpiAware/d' res/manifest.xml
           pushd ./libs/portable
           pip3 install --only-binary=:all: --require-hashes -r ../../.github/requirements/portable-pack.txt
-          python3 ./generate.py -f ../../rustdesk/ -o . -e ../../rustdesk/rustdesk.exe
+          cp -a ../../rustdesk/ ../../portable-360bh/
+          mv ../../portable-360bh/rustdesk.exe ../../portable-360bh/Suporte360BH.exe
+          python3 ./generate.py -f ../../portable-360bh/ -o . -e Suporte360BH.exe
           popd
           mkdir -p ./SignOutput
           mv ./target/release/rustdesk-portable-packer.exe ./SignOutput/rustdesk-${{ env.VERSION }}-${{ matrix.job.arch }}.exe
