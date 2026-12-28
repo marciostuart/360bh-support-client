@@ -388,6 +388,7 @@ pub struct Connection<'a> {
     stream: &'a mut Stream,
     server: super::ServerPtrWeak,
     hash: Hash,
+    support_verified: bool,
     read_jobs: Vec<fs::TransferJob>,
     timer: crate::RustDeskInterval,
     file_timer: crate::RustDeskInterval,
@@ -638,6 +639,7 @@ impl Connection<'_> {
             stream,
             server,
             hash,
+            support_verified: false,
             read_jobs: Vec::new(),
             timer: crate::rustdesk_interval(time::interval(SEC30)),
             file_timer: crate::rustdesk_interval(time::interval(SEC30)),
@@ -1998,6 +2000,10 @@ impl Connection<'_> {
     // Returns whether this connection should be kept alive.
     // `true` does not necessarily mean authorization succeeded (e.g. REQUIRE_2FA case).
     async fn send_logon_response_and_keep_alive(&mut self) -> bool {
+        if !self.support_verified {
+            self.send_login_error_before_close("Autorização de agente 360BH ausente.").await;
+            return false;
+        }
         if self.authorized {
             return true;
         }
@@ -3107,6 +3113,7 @@ impl Connection<'_> {
                 self.send_login_error_before_close("Acesso exclusivo para agentes 360BH autenticados.").await;
                 return false;
             }
+            self.support_verified = true;
             if !self.check_login_scope(&lr).await {
                 return false;
             }
