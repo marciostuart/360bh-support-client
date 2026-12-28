@@ -1,0 +1,43 @@
+name: Prepare 360BH Microsoft Store MSIX
+on:
+  workflow_dispatch:
+    inputs:
+      build-run:
+        description: Successful 360BH build run ID
+        required: true
+      identity:
+        description: Store package identity name
+        required: true
+      publisher:
+        description: Store publisher distinguished name
+        required: true
+      version:
+        description: Four-part package version
+        required: true
+        default: '1.0.0.0'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  package:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: rustdesk-unsigned-windows-x86_64
+          path: store-payload
+          run-id: ${{ inputs.build-run }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Create unsigned Store submission package
+        shell: pwsh
+        env:
+          STORE_IDENTITY: ${{ inputs.identity }}
+          STORE_PUBLISHER: ${{ inputs.publisher }}
+          STORE_VERSION: ${{ inputs.version }}
+        run: ./packaging/store/build.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: 360BH-Store-MSIX
+          path: 360BH-Store.msix
+          if-no-files-found: error
