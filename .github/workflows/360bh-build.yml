@@ -1,6 +1,11 @@
 name: Suporte 360BH client build
 on:
   workflow_dispatch:
+    inputs:
+      support-only:
+        description: Build Windows and Android only
+        type: boolean
+        default: true
 permissions:
   contents: write
   actions: write
@@ -12,3 +17,4 @@ jobs:
       upload-artifact: true
       upload-tag: 360bh-development
       publish-update-metadata: false
+      support-only: ${{ inputs.support-only }}

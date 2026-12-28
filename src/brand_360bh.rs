@@ -1,4 +1,4 @@
-use hbb_common::config::Config;
+use hbb_common::config::{Config, LocalConfig};
 
 pub const APP_NAME: &str = "Suporte360BH";
 pub const SERVER: &str = "suporte.360bh.cloud";
@@ -24,5 +24,8 @@ pub fn initialize() {
     }
     if Config::get_option("approve-mode").is_empty() {
         Config::set_option("approve-mode".to_owned(), "click".to_owned());
+    }
+    if LocalConfig::get_option("lang").is_empty() {
+        LocalConfig::set_option("lang".to_owned(), "pt-br".to_owned());
     }
 }
