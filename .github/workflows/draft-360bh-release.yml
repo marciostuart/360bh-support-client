@@ -1,0 +1,48 @@
+name: Draft 360BH release
+on:
+  workflow_dispatch:
+    inputs:
+      windows-run:
+        required: true
+        type: string
+      android-run:
+        required: true
+        type: string
+      tag:
+        required: true
+        type: string
+permissions:
+  actions: read
+  contents: write
+jobs:
+  draft:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Suporte-360BH-Windows
+          path: release
+          run-id: ${{ inputs.windows-run }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: Suporte-360BH-Android
+          path: release
+          run-id: ${{ inputs.android-run }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Create draft
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag }}
+          WINDOWS_RUN: ${{ inputs.windows-run }}
+          ANDROID_RUN: ${{ inputs.android-run }}
+        run: |
+          set -euo pipefail
+          test -s release/Suporte-360BH-Windows.exe
+          test -s release/Suporte-360BH-Android.apk
+          cd release
+          sha256sum *.exe *.apk > SHA256SUMS.txt
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --draft --prerelease --title "Suporte 360BH $TAG" \
+            --notes "Versão para homologação. Windows sem assinatura Authenticode. Android assinado com a chave do projeto. Windows packaging: $WINDOWS_RUN. Android signing: $ANDROID_RUN." \
+            *.exe *.apk SHA256SUMS.txt
