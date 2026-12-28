@@ -30,6 +30,7 @@ def png(path, size, transparent=False, opaque=False):
 png(ROOT / "flutter/assets/icon.png", 256)
 png(ROOT / "res/icon.png", 512)
 for path in [ROOT / "res/icon.ico", ROOT / "res/tray-icon.ico",
+             ROOT / "flutter/assets/icon.ico",
              ROOT / "flutter/windows/runner/resources/app_icon.ico"]:
     icon(256).save(path, "ICO", sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])
 
