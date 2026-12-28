@@ -3,11 +3,11 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
     [
         ("Status", "Status"),
         ("Your Desktop", "Seu Computador"),
-        ("desk_tip", "Seu computador pode ser acessado com este ID e senha."),
+        ("desk_tip", "Informe seu ID ao atendente. Você pode aceitar ou recusar a solicitação de acesso."),
         ("Password", "Senha"),
         ("Ready", "Pronto"),
         ("Established", "Estabelecido"),
-        ("connecting_status", "Conectando à rede do RustDesk..."),
+        ("connecting_status", "Conectando ao servidor Suporte 360BH..."),
         ("Enable service", "Habilitar Serviço"),
         ("Start service", "Iniciar Serviço"),
         ("Service is running", "Serviço está em execução"),

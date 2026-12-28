@@ -1,0 +1,14 @@
+name: Suporte 360BH client build
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+  id-token: write
+jobs:
+  build:
+    uses: ./.github/workflows/flutter-build.yml
+    with:
+      upload-artifact: true
+      upload-tag: 360bh-development
+      publish-update-metadata: false

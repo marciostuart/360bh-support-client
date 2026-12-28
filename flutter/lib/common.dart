@@ -250,16 +250,16 @@ class MyTheme {
   MyTheme._();
 
   static const Color grayBg = Color(0xFFEFEFF2);
-  static const Color accent = Color(0xFF0071FF);
-  static const Color accent50 = Color(0x770071FF);
-  static const Color accent80 = Color(0xAA0071FF);
+  static const Color accent = Color(0xFF397500);
+  static const Color accent50 = Color(0x77397500);
+  static const Color accent80 = Color(0xAA397500);
   static const Color canvasColor = Color(0xFF212121);
   static const Color border = Color(0xFFCCCCCC);
   static const Color idColor = Color(0xFF00B6F0);
   static const Color darkGray = Color.fromARGB(255, 148, 148, 148);
   static const Color cmIdColor = Color(0xFF21790B);
   static const Color dark = Colors.black87;
-  static const Color button = Color(0xFF2C8CFF);
+  static const Color button = Color(0xFF397500);
   static const Color hoverBorder = Color(0xFF999999);
 
   // ListTile
@@ -453,7 +453,7 @@ class MyTheme {
         style:
             MenuStyle(backgroundColor: MaterialStatePropertyAll(Colors.white))),
     colorScheme: ColorScheme.light(
-        primary: Colors.blue, secondary: accent, background: grayBg),
+        primary: MyTheme.accent, secondary: accent, background: grayBg),
     popupMenuTheme: PopupMenuThemeData(
         color: Colors.white,
         shape: RoundedRectangleBorder(
@@ -561,7 +561,7 @@ class MyTheme {
         style: MenuStyle(
             backgroundColor: MaterialStatePropertyAll(Color(0xFF121212)))),
     colorScheme: ColorScheme.dark(
-      primary: Colors.blue,
+      primary: MyTheme.accent,
       secondary: accent,
       background: Color(0xFF24252B),
     ),
@@ -1322,7 +1322,7 @@ Color? _msgboxColor(String type) {
   if (type.contains("error") || type == "re-input-password") {
     return Color(0xFFE04F5F);
   }
-  return Color(0xFF2C8CFF);
+  return Color(0xFF397500);
 }
 
 Widget msgboxIcon(String type) {
@@ -3828,9 +3828,9 @@ Widget loadPowered(BuildContext context) {
   ).marginOnly(top: 6);
 }
 
-const _kDefaultLogoAsset = 'assets/logo.png';
-const _kLightLogoAsset = 'assets/logo_light.png';
-const _kDarkLogoAsset = 'assets/logo_dark.png';
+const _kDefaultLogoAsset = 'assets/360bh-logo.webp';
+const _kLightLogoAsset = 'assets/360bh-logo.webp';
+const _kDarkLogoAsset = 'assets/360bh-logo.webp';
 
 List<String> _logoAssetCandidatesForBrightness(Brightness brightness) {
   return brightness == Brightness.dark
@@ -3882,6 +3882,8 @@ class _LogoState extends State<_Logo> {
             },
           );
           return Container(
+            decoration: const BoxDecoration(color: Color(0xFF182018), borderRadius: BorderRadius.all(Radius.circular(8))),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             constraints: BoxConstraints(maxWidth: 300, maxHeight: 60),
             child: image,
           ).marginOnly(left: 12, right: 12, top: 12);
