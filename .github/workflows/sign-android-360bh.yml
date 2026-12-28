@@ -24,7 +24,6 @@ jobs:
           SIGNING_KEY: ${{ secrets.ANDROID_SIGNING_KEY }}
           STORE_PASSWORD: ${{ secrets.ANDROID_KEY_STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_ALIAS }}
         shell: bash
         run: |
           set -euo pipefail
@@ -36,7 +35,8 @@ jobs:
           apk=$(find input -name '*.apk' -type f | head -1)
           test -n "$apk"
           "$tools/zipalign" -P 16 -f 4 "$apk" "$RUNNER_TEMP/aligned.apk"
-          "$tools/apksigner" sign --ks "$key" --ks-type PKCS12 --ks-key-alias "$KEY_ALIAS" \
+          keytool -list -keystore "$key" -storetype PKCS12 -storepass:env STORE_PASSWORD
+          "$tools/apksigner" sign --ks "$key" --ks-type PKCS12 \
             --ks-pass env:STORE_PASSWORD --key-pass env:KEY_PASSWORD \
             --out Suporte-360BH-Android.apk "$RUNNER_TEMP/aligned.apk"
           "$tools/apksigner" verify --verbose Suporte-360BH-Android.apk
